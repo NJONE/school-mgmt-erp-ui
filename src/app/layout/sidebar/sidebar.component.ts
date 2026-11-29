@@ -23,72 +23,7 @@ interface NavGroup {
 @Component({
   selector: 'app-sidebar',
   imports: [RouterLink, RouterLinkActive],
-  template: `
-    <aside class="sidebar" [class.collapsed]="collapsed()">
-      <a class="brand" routerLink="/dashboard" aria-label="EduCore dashboard" (click)="closeMobile.emit()">
-        <span class="brand-mark">E</span>
-        @if (!collapsed()) {
-          <span class="brand-copy"><strong>EduCore</strong><small>School ERP</small></span>
-        }
-      </a>
-      <nav aria-label="Main navigation">
-        <a
-          class="dashboard-link"
-          routerLink="/dashboard"
-          routerLinkActive="active"
-          [title]="collapsed() ? 'Dashboard' : null"
-          (click)="closeMobile.emit()"
-        >
-          <span class="nav-icon">▦</span>
-          @if (!collapsed()) { <span>Dashboard</span> }
-        </a>
-        @for (group of visibleGroups(); track group.label) {
-          <section class="nav-group">
-            @if (!collapsed()) {
-              <button
-                class="group-toggle"
-                type="button"
-                [attr.aria-expanded]="isExpanded(group.label)"
-                (click)="toggleGroup(group.label)"
-              >
-                <span class="group-label"><span aria-hidden="true">{{ group.icon }}</span>{{ group.label }}</span>
-                <span class="chevron" aria-hidden="true">{{ isExpanded(group.label) ? '⌄' : '›' }}</span>
-              </button>
-            }
-            @if (collapsed() || isExpanded(group.label)) {
-              @for (item of group.children; track item.route) {
-                <a
-                  [routerLink]="item.route"
-                  routerLinkActive="active"
-                  [title]="collapsed() ? item.label : null"
-                  (click)="closeMobile.emit()"
-                >
-                  <span class="nav-icon">{{ item.icon }}</span>
-                  @if (!collapsed()) { <span>{{ item.label }}</span> }
-                </a>
-              }
-            }
-          </section>
-        }
-        <a
-          class="settings-link"
-          routerLink="/settings"
-          routerLinkActive="active"
-          [title]="collapsed() ? 'Preferences' : null"
-          (click)="closeMobile.emit()"
-        >
-          <span class="nav-icon">⚙</span>
-          @if (!collapsed()) { <span>Preferences</span> }
-        </a>
-      </nav>
-      @if (!collapsed()) {
-        <footer class="sidebar-footer">
-          <span class="online-dot"></span>
-          <span>School operations</span>
-        </footer>
-      }
-    </aside>
-  `,
+  templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
 })
 export class SidebarComponent implements OnInit {

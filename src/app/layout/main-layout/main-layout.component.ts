@@ -6,19 +6,7 @@ import { TopbarComponent } from '../topbar/topbar.component';
 @Component({
   selector: 'app-main-layout',
   imports: [RouterOutlet, SidebarComponent, TopbarComponent],
-  template: `
-    <div class="shell">
-      <app-sidebar class="desktop-sidebar" [collapsed]="collapsed()" />
-      @if (mobileOpen()) {
-        <button class="backdrop" type="button" aria-label="Close navigation" (click)="mobileOpen.set(false)"></button>
-      <app-sidebar class="mobile-sidebar" [collapsed]="false" (closeMobile)="mobileOpen.set(false)" />
-      }
-      <div class="workspace">
-        <app-topbar (toggleSidebar)="toggleNavigation()" />
-        <main><router-outlet /></main>
-      </div>
-    </div>
-  `,
+  templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',
 })
 export class MainLayoutComponent {

@@ -1,0 +1,69 @@
+<main class="attendance-page">
+      <header class="page-heading">
+        <div>
+          <p>Attendance</p>
+          <h1>Class attendance</h1>
+          <span>Capture daily attendance for a class and section.</span>
+        </div>
+        <a routerLink="/management/student-attendance">Attendance records</a>
+      </header>
+
+      <form class="attendance-context" [formGroup]="form" (ngSubmit)="loadStudents(1)">
+        <label>Date
+          <input type="date" formControlName="date" (change)="invalidateRoster()" />
+        </label>
+        <label>Class
+          <select formControlName="classId" (change)="onClassChanged()" [disabled]="classLoading()">
+            <option value="">Select class</option>
+            @for (option of classes(); track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+          </select>
+          @if (classError()) { <small role="alert">{{ classError() }}</small> }
+        </label>
+        <label>Section
+          <select formControlName="sectionId" (change)="invalidateRoster()" [disabled]="!form.controls.classId.value || sectionLoading()">
+            <option value="">Select section</option>
+            @for (option of sections(); track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+          </select>
+          @if (sectionError()) { <small role="alert">{{ sectionError() }}</small> }
+        </label>
+        <button type="submit" [disabled]="form.invalid || loading()">{{ loading() ? 'Loading…' : 'Load students' }}</button>
+      </form>
+
+      @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
+      @if (success()) { <p class="success-message" role="status">{{ success() }}</p> }
+
+      @if (loading()) {
+        <section class="roster-state" role="status">Loading students…</section>
+      } @else if (rosterLoaded() && !students().length) {
+        <section class="roster-state">No students found for this class and section.</section>
+      } @else if (students().length) {
+        <section class="roster">
+          <header class="roster-heading">
+            <h2>Students</h2>
+            <span>{{ total() }} records · Page {{ page() }} of {{ totalPages() }}</span>
+          </header>
+          @for (student of students(); track studentId(student)) {
+            <div class="student-row">
+              <div>
+                <strong>{{ studentName(student) }}</strong>
+                @if (student['admissionNumber']) { <small>{{ student['admissionNumber'] }}</small> }
+              </div>
+              <label [attr.for]="'attendance-' + studentId(student)">Status</label>
+              <select [id]="'attendance-' + studentId(student)" [value]="statusFor(student)" (change)="setStatus(student, $event)">
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+                <option value="late">Late</option>
+                <option value="excused">Excused</option>
+              </select>
+            </div>
+          }
+          <footer class="roster-footer">
+            <button type="button" [disabled]="page() <= 1 || loading()" (click)="loadStudents(page() - 1)">Previous</button>
+            <button type="button" [disabled]="page() >= totalPages() || loading()" (click)="loadStudents(page() + 1)">Next</button>
+            <button type="button" class="primary-action" [disabled]="saving() || pageRecorded()" (click)="recordPage()">
+              {{ saving() ? 'Recording…' : pageRecorded() ? 'Page recorded' : 'Record this page' }}
+            </button>
+          </footer>
+        </section>
+      }
+    </main>

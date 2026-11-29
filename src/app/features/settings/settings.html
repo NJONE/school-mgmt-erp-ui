@@ -1,0 +1,64 @@
+<div class="settings-page">
+      <header class="page-heading">
+        <p>Workspace</p>
+        <h1>Preferences</h1>
+        <span>Manage your appearance, current workspace, and sign-in security.</span>
+      </header>
+
+      <section class="settings-card">
+        <div class="card-icon" aria-hidden="true">◐</div>
+        <div class="card-copy">
+          <h2>Appearance</h2>
+          <p>Choose how EduCore looks on this device.</p>
+        </div>
+        <label class="theme-select">
+          <span>Theme</span>
+          <select [value]="theme.preference()" (change)="changeTheme($event)">
+            <option value="system">Use system setting</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="settings-card context-card">
+        <div class="card-icon" aria-hidden="true">⌂</div>
+        <div class="card-copy">
+          <h2>Current workspace</h2>
+          <p>Your data scope is assigned to your authenticated account and enforced by the service.</p>
+        </div>
+        <dl>
+          <div><dt>School</dt><dd>{{ contextName(context.schools(), context.schoolId()) }}</dd></div>
+          <div><dt>Branch</dt><dd>{{ contextName(context.branches(), context.branchId()) }}</dd></div>
+          <div><dt>Academic session</dt><dd>{{ contextName(context.academicSessions(), context.academicSessionId()) }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="settings-card password-card">
+        <div class="card-icon" aria-hidden="true">⌑</div>
+        <div class="card-copy">
+          <h2>Change password</h2>
+          <p>Use your current password to set a new sign-in password.</p>
+        </div>
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+          @if (message()) { <div class="form-message" role="status">{{ message() }}</div> }
+          @if (error()) { <div class="form-error" role="alert">{{ error() }}</div> }
+          <label>Current password
+            <input type="password" formControlName="currentPassword" autocomplete="current-password" />
+          </label>
+          <label>New password
+            <input type="password" formControlName="newPassword" autocomplete="new-password" />
+            @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid) {
+              <small>Use at least 8 characters.</small>
+            }
+          </label>
+          <label>Confirm new password
+            <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+          </label>
+          @if (passwordMismatch()) { <small class="validation-message">Passwords do not match.</small> }
+          <button type="submit" [disabled]="passwordForm.invalid || passwordMismatch() || saving()">
+            {{ saving() ? 'Updating…' : 'Update password' }}
+          </button>
+        </form>
+      </section>
+    </div>

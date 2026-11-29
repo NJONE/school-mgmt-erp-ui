@@ -1,0 +1,93 @@
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="icon-button menu-button" type="button" aria-label="Toggle sidebar"
+            (click)="toggleSidebar.emit()">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><b aria-hidden="true">›</b><strong>{{ title() }}</strong></div>
+    </div>
+    <div class="topbar-actions">
+        <div class="global-search">
+            <label class="search-control">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="searchTerms.next($event)"
+                    (focus)="searchOpen.set(searchTerm.trim().length >= 2)" (keydown.escape)="closeSearch()"
+                    placeholder="Search students, staff, fees…"
+                    aria-label="Search students, parents, staff, classes, fees, and documents" autocomplete="off" />
+                @if (searchTerm) {
+                <button type="button" class="clear-search" aria-label="Clear search" (click)="clearSearch()">×</button>
+                }
+            </label>
+            @if (searchOpen()) {
+            <div class="search-results" role="listbox" aria-label="Search results">
+                @if (searchLoading()) {
+                <p class="panel-message">Searching records…</p>
+                } @else if (searchError()) {
+                <p class="panel-message error-message" role="alert">{{ searchError() }}</p>
+                } @else if (searchResults().length) {
+                @for (result of searchResults(); track result.entity + result.title) {
+                <a class="search-result" [routerLink]="'/management/' + result.entity"
+                    [queryParams]="{ search: result.query }" role="option" (click)="closeSearch()">
+                    <span class="result-icon" aria-hidden="true">{{ entityIcon(result.entity) }}</span>
+                    <span><strong>{{ result.title }}</strong><small>{{ result.detail }}</small></span>
+                </a>
+                }
+                } @else {
+                <p class="panel-message">Enter at least 2 characters to search records.</p>
+                }
+            </div>
+            }
+        </div>
+        <div class="scope-summary" aria-label="Account data scope">
+            <span>Scope</span><strong>{{ scopeSummary() }}</strong>
+        </div>
+        <button class="icon-button" type="button"
+            [attr.aria-label]="isDark() ? 'Switch to light theme' : 'Switch to dark theme'" (click)="toggleTheme()">
+            {{ isDark() ? '☼' : '◐' }}
+        </button>
+        <div class="notification-wrap">
+            <button class="icon-button notification-button" type="button" aria-label="Notifications"
+                [attr.aria-expanded]="notificationsOpen()" (click)="toggleNotifications()">
+                ♧
+                @if (unreadCount()) { <span class="unread-dot"
+                    [attr.aria-label]="unreadCount() + ' unread notifications'"></span> }
+            </button>
+            @if (notificationsOpen()) {
+            <section class="notification-panel" aria-label="Notifications">
+                <header><strong>Notifications</strong><a routerLink="/management/communication"
+                        (click)="notificationsOpen.set(false)">View messages</a></header>
+                @if (notificationLoading()) {
+                <p class="panel-message">Loading notifications…</p>
+                } @else if (notificationError()) {
+                <p class="panel-message error-message" role="alert">{{ notificationError() }}</p>
+                } @else if (notifications().length) {
+                @for (notification of notifications(); track notification.id) {
+                <article class="notification-item" [class.unread]="notification.unread">
+                    <span class="notification-dot" aria-hidden="true"></span>
+                    <div><strong>{{ notification.title }}</strong>
+                        <p>{{ notification.message }}</p><small>{{ notification.createdAt }}</small>
+                    </div>
+                </article>
+                }
+                } @else {
+                <p class="panel-message">You’re all caught up.</p>
+                }
+            </section>
+            }
+        </div>
+        <div class="profile-wrap">
+            <button class="profile" type="button" (click)="profileOpen.set(!profileOpen())"
+                [attr.aria-expanded]="profileOpen()">
+                <span class="avatar">{{ initials() }}</span>
+                <span class="profile-copy"><strong>{{ auth.user()?.name ?? 'Account' }}</strong><small>{{ roleLabel()
+                        }}</small></span>
+                <span aria-hidden="true">⌄</span>
+            </button>
+            @if (profileOpen()) {
+            <div class="profile-menu">
+                <a routerLink="/management/users" (click)="profileOpen.set(false)">My account</a>
+                <a routerLink="/settings" (click)="profileOpen.set(false)">Preferences</a>
+                <button type="button" (click)="signOut()">Sign out</button>
+            </div>
+            }
+        </div>
+    </div>
+</header>

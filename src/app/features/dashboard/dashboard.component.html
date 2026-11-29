@@ -1,0 +1,84 @@
+<div class="page">
+      <header class="page-header">
+        <div>
+          <p>{{ todayLabel() }}</p>
+          <h1>{{ greeting() }}, {{ firstName() }}</h1>
+          <span>Here’s what’s happening across your school workspace.</span>
+        </div>
+        <button type="button" class="refresh-button" (click)="refresh()" [disabled]="loading()">
+          <span aria-hidden="true">↻</span> {{ loading() ? 'Refreshing…' : 'Refresh' }}
+        </button>
+      </header>
+
+      @if (error()) {
+        <div class="dashboard-error" role="status">
+          <span>{{ error() }}</span>
+          <button type="button" (click)="refresh()">Retry</button>
+        </div>
+      }
+
+      @if (loading() && !hasLoaded()) {
+        <div class="stat-grid" aria-label="Loading dashboard">
+          @for (item of [1, 2, 3, 4]; track item) { <div class="skeleton-card"></div> }
+        </div>
+      } @else {
+        <section class="stat-grid" aria-label="School overview">
+          @for (card of cards(); track card.label) {
+            <article class="stat-card">
+              <span class="stat-icon" [style.--tone]="card.tone" aria-hidden="true">{{ card.icon }}</span>
+              <div class="stat-copy">
+                <span>{{ card.label }}</span>
+                <strong>{{ card.value }}</strong>
+                <small>{{ card.note }}</small>
+              </div>
+            </article>
+          }
+        </section>
+
+        <section class="content-grid">
+          <article class="panel admissions-panel">
+            @if (canView('students')) {
+              <header class="panel-heading">
+                <div><h2>Recent admissions</h2><p>Latest student records from your school</p></div>
+                <a routerLink="/management/students">View all <span aria-hidden="true">→</span></a>
+              </header>
+              @if (loading() && !recentStudents().length) {
+                <app-feedback-state kind="loading" title="Loading admissions" [compact]="true" />
+              } @else if (recentStudentsError()) {
+                <app-feedback-state kind="error" title="Admissions unavailable" [message]="recentStudentsError()" actionLabel="Retry" [compact]="true" (action)="refresh()" />
+              } @else if (!recentStudents().length) {
+                <app-feedback-state kind="empty" title="No student records yet" message="New student records will appear here." [compact]="true" />
+              } @else {
+                <div class="admission-list">
+                  @for (student of recentStudents(); track student['id'] ?? student['admissionNumber']) {
+                    <a routerLink="/management/students" [queryParams]="{ search: studentName(student) }" class="admission-row">
+                      <span class="student-avatar">{{ initials(studentName(student)) }}</span>
+                      <span class="student-copy">
+                        <strong>{{ studentName(student) }}</strong>
+                        <small>{{ student['admissionNumber'] ?? 'Admission number unavailable' }} · {{ student['className'] ?? student['class'] ?? 'Class not assigned' }}</small>
+                      </span>
+                      <span class="admission-date">{{ formatDate(student['admissionDate'] ?? student['createdAt']) }}</span>
+                    </a>
+                  }
+                </div>
+              }
+            } @else {
+              <app-feedback-state kind="empty" title="Admissions restricted" message="Your role does not have permission to view student records." [compact]="true" />
+            }
+          </article>
+
+          <article class="panel actions-panel">
+            <header class="panel-heading">
+              <div><h2>Quick actions</h2><p>Shortcuts to common workflows</p></div>
+            </header>
+            <div class="quick-actions">
+              @if (canView('students') && canCreate('students')) { <a routerLink="/management/students" class="quick-action"><span class="action-icon blue">＋</span><span><strong>Add student</strong><small>Register a new student</small></span><b aria-hidden="true">→</b></a> }
+              @if (canView('attendance')) { <a routerLink="/management/attendance" class="quick-action"><span class="action-icon green">✓</span><span><strong>Attendance</strong><small>Review daily attendance</small></span><b aria-hidden="true">→</b></a> }
+              @if (canView('fee-collections')) { <a routerLink="/management/fee-collections" class="quick-action"><span class="action-icon amber">$</span><span><strong>Fee collection</strong><small>View payment records</small></span><b aria-hidden="true">→</b></a> }
+              @if (canView('reports')) { <a routerLink="/management/reports" class="quick-action"><span class="action-icon violet">≡</span><span><strong>Reports</strong><small>Explore school reports</small></span><b aria-hidden="true">→</b></a> }
+              @if (!hasQuickActions()) { <p class="no-actions">No quick actions are available for your permissions.</p> }
+            </div>
+          </article>
+        </section>
+      }
+    </div>
