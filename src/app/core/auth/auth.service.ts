@@ -88,7 +88,20 @@ export class AuthService {
   }
 
   hasPermission(permission: string): boolean {
-    return this.userSignal()?.permissions.includes(permission) === true;
+    const user = this.userSignal();
+    if (!user) return false;
+    if (this.isSchoolAdmin(user)) return true;
+
+    const grantedPermissions = user.permissions ?? [];
+    return grantedPermissions.includes('*')
+      || grantedPermissions.includes(permission)
+      || grantedPermissions.includes(permission.replace(/\.[^.]+$/, '.*'));
+  }
+
+  isSchoolAdmin(user: AuthUser | null = this.userSignal()): boolean {
+    if (!user) return false;
+    const roleNames = [...(user.roles ?? []), ...(user.roleKeys ?? [])];
+    return roleNames.some((role) => role.replace(/[^a-z0-9]/gi, '').toLowerCase() === 'schooladmin');
   }
 
   storeSession(user: AuthUser, tokens: AuthTokens): void {

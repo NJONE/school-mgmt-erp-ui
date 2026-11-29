@@ -56,6 +56,18 @@ describe('AuthService', () => {
     expect(auth.loading()).toBe(false);
   });
 
+  it('grants school admins every UI permission', () => {
+    const auth = TestBed.inject(AuthService);
+    auth.storeSession(response.data.user, response.data.tokens);
+
+    expect(auth.isSchoolAdmin()).toBe(true);
+    expect(auth.hasPermission('branches.create')).toBe(true);
+    expect(auth.hasPermission('branches.update')).toBe(true);
+    expect(auth.hasPermission('branches.delete')).toBe(true);
+    expect(auth.hasPermission('students.create')).toBe(true);
+    expect(auth.hasPermission('studentAttendance.create')).toBe(true);
+  });
+
   it('clears local session data and returns to the login route on logout', () => {
     const auth = TestBed.inject(AuthService);
     const router = TestBed.inject(Router);
