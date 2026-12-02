@@ -162,7 +162,7 @@
     />
 
     @if (dialogOpen()) {
-      <div class="dialog-backdrop" role="presentation" (click)="closeDialog()">
+     <div class="dialog-backdrop" role="presentation">  <!-- (click)="closeDialog()"> -->
         <section class="dialog" role="dialog" aria-modal="true" [attr.aria-label]="dialogTitle()" (click)="$event.stopPropagation()">
           <header><div><p>{{ entity()?.label }}</p><h2>{{ dialogTitle() }}</h2></div><button type="button" (click)="closeDialog()" aria-label="Close">×</button></header>
           @if (formSections().length > 1) {
