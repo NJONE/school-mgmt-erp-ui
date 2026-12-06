@@ -1,5 +1,6 @@
 import { EntityMetadataRegistry } from './entity-registry.service';
 import { DynamicFilterEngine } from './dynamic-filter.service';
+import { DynamicFormEngine } from './dynamic-form.service';
 import { of } from 'rxjs';
 
 describe('EntityMetadataRegistry Phase 5 entities', () => {
@@ -259,6 +260,23 @@ describe('EntityMetadataRegistry Phase 9 SaaS administration', () => {
 });
 
 describe('EntityMetadataRegistry backend metadata adapter', () => {
+  it('creates a readonly computed full name control from name fields', () => {
+    const fields = [
+      { key: 'firstName', label: 'First name', type: 'text' as const, inForm: true },
+      { key: 'middleName', label: 'Middle name', type: 'text' as const, inForm: true },
+      { key: 'lastName', label: 'Last name', type: 'text' as const, inForm: true },
+      { key: 'fullName', label: 'Full name', type: 'text' as const, readonly: true, computedFrom: ['firstName', 'middleName', 'lastName'], inForm: true },
+    ];
+    const form = new DynamicFormEngine().build(fields);
+
+    form.get('firstName')?.setValue('Ada');
+    form.get('middleName')?.setValue('Lovelace');
+    form.get('lastName')?.setValue('Byron');
+
+    expect(form.get('fullName')?.value).toBe('Ada Lovelace Byron');
+    expect(form.get('fullName')?.disabled).toBe(true);
+  });
+
   it('adapts service layouts and permissions without re-inventing entity fields', () => {
     const registry = new EntityMetadataRegistry();
     const api = {

@@ -33,6 +33,7 @@ export interface FieldMetadata {
   type?: FieldType;
   required?: boolean;
   readonly?: boolean;
+  computedFrom?: string[];
   hidden?: boolean;
   sensitive?: boolean;
   searchable?: boolean;

@@ -20,11 +20,60 @@ export class DynamicFormEngine {
         ? new FormControl({ value: controlValue, disabled: true })
         : new FormControl(controlValue, validators);
     }
-    return new FormGroup(controls);
+    const form = new FormGroup(controls);
+    this.connectComputedFields(form, fields);
+    return form;
   }
 
   isInvalid(form: FormGroup, key: string): boolean {
     const control = form.get(key);
     return !!control && control.invalid && (control.dirty || control.touched);
+  }
+
+  private connectComputedFields(form: FormGroup, fields: FieldMetadata[]): void {
+    for (const field of fields) {
+      if (field.inForm === false || field.hidden) continue;
+
+      const sourceKeys = field.computedFrom ?? this.inferFullNameSources(field.key);
+      if (!sourceKeys.length) continue;
+
+      const resolvedSources = sourceKeys
+        .map((key) => this.resolveNameControl(form, key))
+        .filter((control): control is FormControl => !!control);
+      if (!resolvedSources.length) continue;
+
+      const computedControl = form.get(field.key);
+      if (!(computedControl instanceof FormControl)) continue;
+
+      const update = () => {
+        const computedValue = resolvedSources
+          .map((control) => control.value)
+          .filter((part): part is string => typeof part === 'string')
+          .map((part) => part.trim())
+          .filter(Boolean)
+          .join(' ');
+        computedControl.setValue(computedValue, { emitEvent: false });
+      };
+
+      update();
+      for (const source of resolvedSources) source.valueChanges.subscribe(update);
+    }
+  }
+
+  private inferFullNameSources(key: string): string[] {
+    return /^full[._]?name$/i.test(key)
+      ? ['firstName', 'middleName', 'lastName']
+      : [];
+  }
+
+  private resolveNameControl(form: FormGroup, key: string): FormControl | undefined {
+    const normalized = key.replace(/[_\s-]/g, '').toLowerCase();
+    for (const controlName of Object.keys(form.controls)) {
+      if (controlName.replace(/[_\s-]/g, '').toLowerCase() === normalized) {
+        const control = form.get(controlName);
+        return control instanceof FormControl ? control : undefined;
+      }
+    }
+    return undefined;
   }
 }

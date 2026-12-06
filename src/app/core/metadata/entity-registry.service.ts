@@ -198,7 +198,9 @@ export class EntityMetadataRegistry {
     this.registerEntity('staff', 'Staff', 'Staff', API_ENDPOINTS.staff, [
       { key: 'employeeNumber', label: 'Employee number', type: 'text', required: true, inTable: true, inForm: true, sortable: true },
       { key: 'firstName', label: 'First name', type: 'text', required: true, inTable: true, inForm: true, sortable: true },
+      { key: 'middleName', label: 'Middle name', type: 'text', inForm: true },
       { key: 'lastName', label: 'Last name', type: 'text', required: true, inTable: true, inForm: true, sortable: true },
+      { key: 'fullName', label: 'Full name', type: 'text', readonly: true, computedFrom: ['firstName', 'middleName', 'lastName'], inTable: true, inForm: true },
       { key: 'email', label: 'Email', type: 'email', required: true, inTable: true, inForm: true },
       { key: 'phone', label: 'Phone', type: 'tel', inTable: true, inForm: true },
       { key: 'department', label: 'Department', type: 'text', inTable: true, inForm: true },
@@ -915,6 +917,8 @@ function adaptBackendField(
   section?: string,
   entityCode?: string,
 ): FieldMetadata {
+  const isComputed = field.type === 'computed';
+  const isFullName = /^full[._]?name$/i.test(field.key);
   return {
     key: field.key,
     label: field.label,
@@ -922,7 +926,8 @@ function adaptBackendField(
       ? 'multiselect'
       : fieldType(field.type, Boolean(backendLookup(field, entityCode))),
     required: field.required,
-    readonly: field.readonly,
+    readonly: field.readonly || isComputed,
+    computedFrom: isFullName ? ['firstName', 'middleName', 'lastName'] : undefined,
     hidden: field.hidden || field.sensitive,
     sensitive: field.sensitive,
     searchable: field.searchable,
