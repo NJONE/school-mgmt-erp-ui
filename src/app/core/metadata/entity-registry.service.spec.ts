@@ -260,6 +260,29 @@ describe('EntityMetadataRegistry Phase 9 SaaS administration', () => {
 });
 
 describe('EntityMetadataRegistry backend metadata adapter', () => {
+  it('normalizes ISO datetime values for datetime-local edit controls', () => {
+    const form = new DynamicFormEngine().build([
+      { key: 'scheduledAt', label: 'Scheduled at', type: 'datetime', inForm: true },
+    ], {
+      scheduledAt: '2026-12-06T14:53:14.260Z',
+    });
+
+    expect(form.get('scheduledAt')?.value).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+  });
+
+  it('normalizes date and time values for native edit controls', () => {
+    const form = new DynamicFormEngine().build([
+      { key: 'startDate', label: 'Start date', type: 'date', inForm: true },
+      { key: 'startTime', label: 'Start time', type: 'time', inForm: true },
+    ], {
+      startDate: '2026-12-06T14:53:14.260Z',
+      startTime: '14:53:14',
+    });
+
+    expect(form.get('startDate')?.value).toBe('2026-12-06');
+    expect(form.get('startTime')?.value).toBe('14:53');
+  });
+
   it('creates a readonly computed full name control from name fields', () => {
     const fields = [
       { key: 'firstName', label: 'First name', type: 'text' as const, inForm: true },

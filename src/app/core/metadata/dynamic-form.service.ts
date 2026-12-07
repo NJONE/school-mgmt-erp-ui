@@ -15,7 +15,8 @@ export class DynamicFormEngine {
       if (field.type === 'email') validators.push(Validators.email);
       if (field.type === 'url') validators.push(Validators.pattern(/^https?:\/\/.+/i));
       if (field.type === 'number') validators.push(Validators.min(field.min ?? 0), Validators.max(field.max ?? Number.MAX_SAFE_INTEGER));
-      const controlValue = value[field.key] ?? field.defaultValue ?? (field.type === 'multiselect' ? [] : '');
+      const rawControlValue = value[field.key] ?? field.defaultValue ?? (field.type === 'multiselect' ? [] : '');
+      const controlValue = this.normalizeControlValue(field, rawControlValue);
       controls[field.key] = field.readonly
         ? new FormControl({ value: controlValue, disabled: true })
         : new FormControl(controlValue, validators);
@@ -28,6 +29,48 @@ export class DynamicFormEngine {
   isInvalid(form: FormGroup, key: string): boolean {
     const control = form.get(key);
     return !!control && control.invalid && (control.dirty || control.touched);
+  }
+
+  private normalizeControlValue(field: FieldMetadata, value: unknown): unknown {
+    if (value instanceof Date) {
+      if (field.type === 'datetime') return this.formatLocalDateTime(value);
+      if (field.type === 'date') return this.formatLocalDate(value);
+    }
+    if (typeof value !== 'string' || !value) return value;
+
+    if (field.type === 'datetime') {
+      const trimmed = value.trim();
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(trimmed) && /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
+        const parsed = new Date(trimmed);
+        if (!Number.isNaN(parsed.getTime())) return this.formatLocalDateTime(parsed);
+      }
+      return trimmed
+        .replace(/(\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/i, '')
+        .slice(0, 16);
+    }
+
+    if (field.type === 'date') {
+      const match = /^(\d{4}-\d{2}-\d{2})/.exec(value.trim());
+      return match?.[1] ?? value;
+    }
+    if (field.type === 'time') {
+      const match = /^(\d{2}:\d{2})/.exec(value.trim());
+      return match?.[1] ?? value;
+    }
+    return value;
+  }
+
+  private formatLocalDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private formatLocalDateTime(date: Date): string {
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${this.formatLocalDate(date)}T${hours}:${minutes}`;
   }
 
   private connectComputedFields(form: FormGroup, fields: FieldMetadata[]): void {
